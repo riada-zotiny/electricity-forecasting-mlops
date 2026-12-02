@@ -108,7 +108,7 @@ def save_to_csv(df, filename='eco2mix_data.csv'):
         print("Pas de données à sauvegarder")
 
 if __name__ == "__main__":
-    # Récupérer les données (avec pagination pour tout récupérer)
+    # Récupérer les donnle  ées (avec pagination pour tout récupérer)
     df = fetch_all_eco2mix_data(start="2026-11-01", end="2026-11-15", only_measured=True)
     
     # Sauvegarder

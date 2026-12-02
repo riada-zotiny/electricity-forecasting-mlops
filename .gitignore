@@ -224,3 +224,6 @@ __marimo__/
 
 #project tracking
 /.project_track.md
+
+# API cache
+data/.cache.sqlite
