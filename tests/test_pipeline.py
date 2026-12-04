@@ -3,6 +3,7 @@ import json
 import pandas as pd
 import pytest
 
+from electricity_forecasting.modeling import evaluate_weekly_baseline
 from electricity_forecasting.pipeline import (
     build_dataset,
     create_quality_report,
@@ -93,3 +94,32 @@ def test_pipeline_saves_failed_quality_report(tmp_path):
 
     report = json.loads((output_dir / "quality_report.json").read_text(encoding="utf-8"))
     assert report["passed"] is False
+
+
+def test_weekly_baseline_evaluates_latest_rows_against_previous_week():
+    dataset = pd.DataFrame(
+        {
+            "timestamp": pd.date_range("2026-01-01", periods=24 * 8, freq="h", tz="UTC"),
+            "consumption_mw": range(24 * 8),
+        }
+    )
+
+    predictions, metrics = evaluate_weekly_baseline(dataset, test_size=24)
+
+    assert len(predictions) == 24
+    assert predictions["actual_mw"].tolist() == list(range(24 * 7, 24 * 8))
+    assert predictions["predicted_mw"].tolist() == list(range(24))
+    assert metrics["mae_mw"] == 168
+    assert metrics["rmse_mw"] == 168
+
+
+def test_weekly_baseline_rejects_missing_hours():
+    dataset = pd.DataFrame(
+        {
+            "timestamp": pd.date_range("2026-01-01", periods=24 * 15, freq="h", tz="UTC"),
+            "consumption_mw": range(24 * 15),
+        }
+    ).drop(index=100)
+
+    with pytest.raises(ValueError, match="continuous and hourly"):
+        evaluate_weekly_baseline(dataset, test_size=24)

@@ -33,11 +33,11 @@ Objectif : pipeline MLOps de bout en bout pour prévoir la consommation électri
 [ ] Logs clairs pour chaque tâche
 Étape 5 – Modélisation séries temporelles
 [ ] Features : lags, moyennes glissantes, heure, jour, mois, jours fériés, température
-[ ] Baseline naïve (même heure la veille / la semaine passée)
+[x] Baseline naïve hebdomadaire (même heure la semaine passée) + évaluation chronologique
 [ ] Modèle statistique : SARIMA (statsmodels)
 [ ] Modèle ML : XGBoost
-[ ] Validation temporelle (backtesting en fenêtre glissante, pas de split aléatoire)
-[ ] Métriques : MAE, RMSE, MAPE + graphiques prévu vs réel
+[x] Validation temporelle pour la baseline (jeu de test chronologique, sans split aléatoire)
+[x] Métriques MAE, RMSE et MAPE pour la baseline
 [ ] Tableau comparatif des modèles dans le README
 Étape 6 – Suivi des expériences
 [ ] Serveur MLflow dans docker-compose

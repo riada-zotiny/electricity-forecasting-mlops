@@ -26,3 +26,23 @@ intérieurs d'au plus deux heures. Il écrit le jeu préparé en
 `data/processed/quality_report.json`. Une consommation négative/manquante, des
 horodatages invalides ou dupliqués, ou plus de 10 % de températures manquantes
 font échouer le contrôle qualité.
+
+## Évaluer la baseline hebdomadaire
+
+Une première baseline prédit chaque heure avec la consommation observée à la même
+heure la semaine précédente. L'évaluation utilise les dernières heures comme jeu
+de test, dans l'ordre chronologique, et correspond à une prévision glissante à
+un pas (les observations précédentes du jeu de test sont donc disponibles).
+L'évaluateur exige un historique horaire continu et calcule MAE, RMSE et MAPE
+(les observations réelles nulles sont ignorées pour la MAPE).
+
+```python
+import pandas as pd
+
+from electricity_forecasting.modeling import evaluate_weekly_baseline
+
+dataset = pd.read_parquet("data/processed/consumption_weather.parquet")
+predictions, metrics = evaluate_weekly_baseline(dataset, test_size=24 * 7)
+print(metrics)
+predictions.to_csv("data/processed/weekly_baseline_predictions.csv", index=False)
+```
